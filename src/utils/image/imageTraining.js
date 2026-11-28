@@ -52,7 +52,7 @@ async function loadImages(images, classes, onLoad) {
         }
     }
 
-    return { data, labels };
+    return { data, labels, order };
 }
 
 export async function predictImages(model, files) {
@@ -176,7 +176,7 @@ export async function trainImageModel(config, images, options = {}) {
     const classes = [...new Set(images.map((item) => item.label))].sort((a, b) =>
         a.localeCompare(b, undefined, { numeric: true })
     );
-    const { data, labels } = await loadImages(images, classes, onLoad);
+    const { data, labels, order } = await loadImages(images, classes, onLoad);
 
     const sizes = splitSizes(images.length);
     const ranges = {
@@ -270,7 +270,7 @@ export async function trainImageModel(config, images, options = {}) {
         };
         model.setUserDefinedMetadata(meta);
 
-        return { model, history, evaluation, stoppedBy, meta };
+        return { model, history, evaluation, stoppedBy, meta, order: Array.from(order) };
     } catch (error) {
         disposeModel(model);
         throw error;

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { downloadBundle } from "@/utils/model/modelBundle";
 import { downloadReport, printReport } from "@/utils/export/report";
 import { downloadCode, generateNodeCode, generatePythonCode } from "@/utils/export/convert";
-import { storageSet } from "@/utils/storage/storage";
+import { storageGet, storageSet } from "@/utils/storage/storage";
 import SourceCodePanel from "@/app/training/results/SourceCodePanel";
 import { btnPrimary, btnSecondary, btnText, focusRing, sectionHeading } from "@/app/training/shared/ui";
 
@@ -26,6 +26,7 @@ export default function TrainingArtifacts({ run, bundle }) {
     const router = useRouter();
     const [error, setError] = useState("");
     const [opening, setOpening] = useState(false);
+    const [zipping, setZipping] = useState(false);
 
     const attempt = (fn) => () => {
         try {
@@ -48,6 +49,20 @@ export default function TrainingArtifacts({ run, bundle }) {
         }
     }
 
+    async function handleExportZip() {
+        setError("");
+        setZipping(true);
+        try {
+            const datasetText = await storageGet(`dataset:${run.id}`).catch(() => null);
+            const { exportRunZip } = await import("@/utils/export/zipExport");
+            await exportRunZip({ run, bundle, datasetText });
+        } catch (err) {
+            setError(err.message || "The ZIP file could not be created.");
+        } finally {
+            setZipping(false);
+        }
+    }
+
     return (
         <section aria-labelledby="artifacts-title">
             <h2 id="artifacts-title" className={sectionHeading}>
@@ -64,17 +79,20 @@ export default function TrainingArtifacts({ run, bundle }) {
                 ) : null}
 
                 <Row
-                    title="Trained model"
+                    title="Export package"
                     detail={
                         bundle
-                            ? "JSON bundle with weights and preprocessing statistics."
-                            : "The weights of this run are no longer stored, because of the history limit or cleared browser data. Train again to get them."
+                            ? "ZIP with the dataset, the trained model, training scripts, and every evaluation result as its own PNG."
+                            : "The weights of this run are no longer stored, so the ZIP will not include the model."
                     }
                 >
+                    <button type="button" onClick={handleExportZip} disabled={zipping} className={btnSecondary}>
+                        {zipping ? "Creating ZIP…" : "Export ZIP"}
+                    </button>
                     {bundle && (
                         <>
-                            <button type="button" onClick={attempt(() => downloadBundle(bundle))} className={btnSecondary}>
-                                Download model
+                            <button type="button" onClick={attempt(() => downloadBundle(bundle))} className={btnText}>
+                                Model only (.json)
                             </button>
                             <Link href="/test" className={btnText}>
                                 Open test page

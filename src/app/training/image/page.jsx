@@ -21,6 +21,7 @@ import {
     OPTIMIZER_OPTIONS,
     btnPrimary,
     btnSecondary,
+    btnText,
     controlClass,
     focusRing,
     sectionHeading,
@@ -126,6 +127,7 @@ export default function ImageTrainingPage() {
     const [stopping, setStopping] = useState(false);
     const [run, setRun] = useState(null);
     const [downloadError, setDownloadError] = useState("");
+    const [exporting, setExporting] = useState(false);
 
     const busy = useRef(false);
     const stopRequested = useRef(false);
@@ -233,6 +235,8 @@ export default function ImageTrainingPage() {
                 stoppedBy: result.stoppedBy,
                 meta: result.meta,
                 durationMs: performance.now() - startedAt,
+                images: folder.images,
+                order: result.order,
             });
             setView("results");
         } catch (err) {
@@ -285,6 +289,24 @@ export default function ImageTrainingPage() {
             await downloadImageBundle(modelRef.current);
         } catch (err) {
             setDownloadError(err.message || "The model could not be downloaded.");
+        }
+    }
+
+    async function handleExportZip() {
+        if (!modelRef.current) {
+            setDownloadError("The model is no longer in memory. Train again to get it back.");
+            return;
+        }
+
+        setDownloadError("");
+        setExporting(true);
+        try {
+            const { exportImageRunZip } = await import("@/utils/export/zipExport");
+            await exportImageRunZip({ run, model: modelRef.current, images: run.images });
+        } catch (err) {
+            setDownloadError(err.message || "The ZIP file could not be created.");
+        } finally {
+            setExporting(false);
         }
     }
 
@@ -513,12 +535,15 @@ export default function ImageTrainingPage() {
                                         </span>
                                     )}
                                 </div>
-                                <div className="flex flex-col gap-2 sm:flex-row">
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                                     <button type="button" onClick={handleTest} className={btnPrimary}>
                                         Test this model now
                                     </button>
-                                    <button type="button" onClick={handleDownload} className={btnSecondary}>
-                                        Download model
+                                    <button type="button" onClick={handleExportZip} disabled={exporting} className={btnSecondary}>
+                                        {exporting ? "Creating ZIP…" : "Export ZIP"}
+                                    </button>
+                                    <button type="button" onClick={handleDownload} className={btnText}>
+                                        Model only
                                     </button>
                                     <button type="button" onClick={() => setView("config")} className={btnSecondary}>
                                         Back to Configuration

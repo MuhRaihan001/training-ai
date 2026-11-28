@@ -16,7 +16,7 @@ function fromBase64(text) {
     return bytes.buffer;
 }
 
-export async function downloadImageBundle(model, fileName = "image-classifier.json") {
+export async function buildImageBundle(model) {
     let artifacts;
     await model.save(
         tf.io.withSaveHandler(async (captured) => {
@@ -30,7 +30,7 @@ export async function downloadImageBundle(model, fileName = "image-classifier.js
             ? artifacts.weightData
             : tf.io.CompositeArrayBuffer.join(artifacts.weightData);
 
-    const bundle = {
+    return {
         format: "image-bundle",
         version: 1,
         modelTopology: artifacts.modelTopology,
@@ -38,6 +38,10 @@ export async function downloadImageBundle(model, fileName = "image-classifier.js
         weightData: toBase64(weightData),
         userDefinedMetadata: artifacts.userDefinedMetadata,
     };
+}
+
+export async function downloadImageBundle(model, fileName = "image-classifier.json") {
+    const bundle = await buildImageBundle(model);
 
     const blob = new Blob([JSON.stringify(bundle)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

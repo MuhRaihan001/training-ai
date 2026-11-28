@@ -134,7 +134,6 @@ export default function TrainingPage() {
         [dataset, task, plan]
     );
 
-    // di dalam TrainingPage, setelah quality useMemo
     const previewRun = useMemo(() => {
         if (!dataset || !planReady) return null;
 
@@ -404,8 +403,12 @@ export default function TrainingPage() {
 
             const next = [newRun, ...current];
             const kept = next.slice(0, MAX_RUNS);
-            next.slice(MAX_RUNS).forEach((old) => storageDelete(`bundle:${old.id}`).catch(() => { }));
+            next.slice(MAX_RUNS).forEach((old) => {
+                storageDelete(`bundle:${old.id}`).catch(() => { });
+                storageDelete(`dataset:${old.id}`).catch(() => { });
+            });
             storageSet(`bundle:${id}`, newBundle).catch(() => { });
+            storageSet(`dataset:${id}`, dataset.sourceText).catch(() => { });
 
             setRuns(kept);
             setActiveId(id);
@@ -468,6 +471,7 @@ export default function TrainingPage() {
     function handleDeleteRun(id) {
         setRuns((prev) => prev.filter((item) => item.id !== id));
         storageDelete(`bundle:${id}`).catch(() => { });
+        storageDelete(`dataset:${id}`).catch(() => { });
         if (id === activeId) {
             setActiveId(null);
             setBundle(null);
@@ -475,7 +479,10 @@ export default function TrainingPage() {
     }
 
     function handleClearRuns() {
-        runsRef.current.forEach((item) => storageDelete(`bundle:${item.id}`).catch(() => { }));
+        runsRef.current.forEach((item) => {
+            storageDelete(`bundle:${item.id}`).catch(() => { });
+            storageDelete(`dataset:${item.id}`).catch(() => { });
+        });
         setRuns([]);
         setActiveId(null);
         setBundle(null);
