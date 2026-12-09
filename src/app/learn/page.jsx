@@ -7,6 +7,15 @@ import { focusClass, textLink } from "@/app/learn/component/utils";
 
 import { DefList, Note, P, Section, Sub } from "@/app/learn/component/Layout";
 import { CodeBlock, DataTable, InfoCard } from "@/app/learn/component/Data";
+import {
+    Analogy,
+    ChapterNav,
+    DeepDive,
+    HeroNetwork,
+    ReadingProgress,
+    Takeaway,
+    TryThis,
+} from "@/app/learn/component/Engage";
 
 import RegressionLab from "@/app/learn/component/RegressionLab";
 import NeuronLab from "@/app/learn/component/NeuronLab";
@@ -35,52 +44,47 @@ import {
 export default function MateriPage() {
     return (
         <main className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+            <ReadingProgress />
+
             <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-                <header>
-                    <nav aria-label="Breadcrumb" className="text-xs text-stone-500">
-                        <Link href="/" className={"rounded-sm underline-offset-4 hover:text-stone-900 hover:underline " + focusClass}>
-                            Neural Network Playground
-                        </Link>
-                        <span aria-hidden="true"> / </span>
-                        <span aria-current="page">Learn</span>
-                    </nav>
-                    <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                        Learn neural networks, from zero to image classification
-                    </h1>
-                    <p className="mt-5 max-w-2xl text-lg leading-relaxed text-stone-700">
-                        Every concept on this page has a chart you can drag. Change the numbers, see what changes, then
-                        use that understanding when you set up the configuration on the training page.
-                    </p>
+                <header className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+                    <div>
+                        <nav aria-label="Breadcrumb" className="text-xs text-stone-500">
+                            <Link href="/" className={"rounded-sm underline-offset-4 hover:text-stone-900 hover:underline " + focusClass}>
+                                Neural Network Playground
+                            </Link>
+                            <span aria-hidden="true"> / </span>
+                            <span aria-current="page">Learn</span>
+                        </nav>
+                        <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+                            How does AI actually learn? Poke it and find out.
+                        </h1>
+                        <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-700">
+                            Nine short chapters, each with something to drag, click, or break. No theory dump: you see
+                            the idea move first, then read the name for it. Use what you learn when you set up the
+                            configuration on the training page.
+                        </p>
+                    </div>
+                    <HeroNetwork />
                 </header>
 
                 <div className="mt-10 grid gap-x-12 gap-y-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-                    <nav aria-label="Table of contents" className="lg:sticky lg:top-6 lg:self-start">
-                        <p className="mb-2 text-sm font-semibold text-stone-900">On this page</p>
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col lg:gap-1">
-                            {TOC.map(([id, label]) => (
-                                <li key={id}>
-                                    <a
-                                        href={`#${id}`}
-                                        className={
-                                            "inline-flex min-h-8 items-center rounded-sm text-sm text-stone-700 underline-offset-4 " +
-                                            "hover:text-stone-900 hover:underline " +
-                                            focusClass
-                                        }
-                                    >
-                                        {label}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
+                    <ChapterNav items={TOC} />
 
                     <div className="min-w-0">
                         {/* 1 ------------------------------------------------------------ */}
                         <Section
                             id="introduction"
+                            chapter={1}
+                            minutes={6}
                             title="Introduction to machine learning"
                             intro="Machine learning lets computers find rules from examples, instead of having humans write the rules one by one."
                         >
+                            <Analogy>
+                                Teaching a child to spot dogs: you show many photos and say &quot;dog&quot; or &quot;not
+                                dog&quot;. You never list the rules of a dog. The child works them out from the examples.
+                            </Analogy>
+
                             <Sub title="AI, machine learning, and deep learning">
                                 <P>
                                     The three are nested inside each other. Artificial intelligence (AI) is the broad field
@@ -141,19 +145,35 @@ export default function MateriPage() {
                             </Sub>
 
                             <RegressionLab />
+                            <TryThis>
+                                Get the error below the &quot;Best MSE&quot; number using only the chart, without pressing
+                                &quot;Show best line&quot;. How many drags did it take?
+                            </TryThis>
                             <P>
                                 What you just did is the core of all machine learning: finding the parameters (here w and
                                 b) that make the error as small as possible. A neural network does the same thing, just
                                 with thousands of parameters and shapes that do not have to be straight lines.
                             </P>
+
+                            <Takeaway>
+                                Machine learning finds the rules from examples, by searching for the numbers that make the
+                                error smallest.
+                            </Takeaway>
                         </Section>
 
                         {/* 2 ------------------------------------------------------------ */}
                         <Section
                             id="neuron"
+                            chapter={2}
+                            minutes={5}
                             title="Neurons and neural networks"
                             intro="A neural network is built from small units called neurons. A single neuron does only a simple calculation; their power comes from their number."
                         >
+                            <Analogy>
+                                A neuron is a judge with a scorecard: each input gets a weight, the judge adds up the
+                                scores, then decides how loudly to react.
+                            </Analogy>
+
                             <Sub title="What does one neuron compute?">
                                 <P>
                                     A neuron multiplies each input by its weight, adds everything up along with the bias,
@@ -162,13 +182,19 @@ export default function MateriPage() {
                                 </P>
                             </Sub>
                             <NeuronLab />
+                            <TryThis>
+                                Find weights and a bias that make the ReLU output exactly 0 even though both inputs are
+                                positive. Then switch to Sigmoid and see what the same numbers give.
+                            </TryThis>
 
                             <Sub title="Why do we need activation functions?">
                                 <P>
                                     Without activation, no matter how many layers you stack, the result is still a straight
                                     line. A nonlinear activation lets the network capture curved and complex patterns.
                                 </P>
-                                <DefList items={ACTIVATION_NOTES} />
+                                <DeepDive title="All six activation functions">
+                                    <DefList items={ACTIVATION_NOTES} />
+                                </DeepDive>
                             </Sub>
 
                             <Sub title="The layers of a network">
@@ -182,14 +208,26 @@ export default function MateriPage() {
                                     section.
                                 </P>
                             </Sub>
+
+                            <Takeaway>
+                                One neuron is simple. The power comes from thousands of them, with weights that training
+                                adjusts.
+                            </Takeaway>
                         </Section>
 
                         {/* 3 ------------------------------------------------------------ */}
                         <Section
                             id="learning"
+                            chapter={3}
+                            minutes={4}
                             title="How a model learns"
                             intro="Training is the repetition of a small cycle: guess, measure how wrong it was, then fix it a little."
                         >
+                            <Analogy>
+                                Walking down a foggy mountain: you cannot see the valley, you only feel the slope under
+                                your feet, so you take a small step downhill and repeat.
+                            </Analogy>
+
                             <Sub title="One training cycle">
                                 <ol className="max-w-2xl list-decimal space-y-2 pl-5 text-base leading-relaxed text-stone-700">
                                     <li>
@@ -218,19 +256,32 @@ export default function MateriPage() {
                             </Sub>
 
                             <GradientLab />
+                            <TryThis>
+                                Set the learning rate to 1.05 and press Play, then bring it back to 0.1. What changed
+                                about how the point moves?
+                            </TryThis>
                             <P>
                                 A real network has thousands of weights, so its loss valley has thousands of dimensions.
                                 The principle is still the same as the single weight above: go down along the slope, with
                                 a step size set by the learning rate.
                             </P>
+
+                            <Takeaway>Training is guess, measure the error, nudge the weights, repeat.</Takeaway>
                         </Section>
 
                         {/* 4 ------------------------------------------------------------ */}
                         <Section
                             id="tensorflow"
+                            chapter={4}
+                            minutes={4}
                             title="TensorFlow"
                             intro="TensorFlow is a machine learning library from Google that handles matrix and gradient calculations, so you only need to assemble the model."
                         >
+                            <Analogy>
+                                A calculator that also knows how to work out its own corrections. You only describe the
+                                shape of the model, and it does the heavy arithmetic.
+                            </Analogy>
+
                             <Sub title="TensorFlow.js in the browser">
                                 <P>
                                     This playground uses TensorFlow.js, the JavaScript version of TensorFlow. Training
@@ -250,6 +301,10 @@ export default function MateriPage() {
                             </Sub>
 
                             <TensorLab />
+                            <TryThis>
+                                Switch to Image and raise the image side from 64 to 128. How much does the memory per batch
+                                grow? Is it double?
+                            </TryThis>
 
                             <Sub title="What does the code look like?">
                                 <P>
@@ -257,14 +312,25 @@ export default function MateriPage() {
                                 </P>
                                 <CodeBlock code={TF_CODE} label="Example TensorFlow.js code for a regression model" />
                             </Sub>
+
+                            <Takeaway>
+                                A tensor is just a box of numbers, and a model is a stack of layers that transform it.
+                            </Takeaway>
                         </Section>
 
                         {/* 5 ------------------------------------------------------------ */}
                         <Section
                             id="images"
+                            chapter={5}
+                            minutes={8}
                             title="Image classification"
                             intro="To a computer, an image is just a table of numbers. The model's job is to find patterns in those numbers that separate one class from another."
                         >
+                            <Analogy>
+                                Reading a picture through a small magnifying glass that you slide over every part, looking
+                                for the same edge or corner everywhere.
+                            </Analogy>
+
                             <Sub title="Why not use plain dense layers?">
                                 <P>
                                     A 64 × 64 color image contains 12,288 numbers. If every neuron in the first layer is
@@ -299,6 +365,10 @@ export default function MateriPage() {
                             </Sub>
 
                             <ConvLab />
+                            <TryThis>
+                                Draw a diagonal line, then switch between the vertical and horizontal edge filters. Which
+                                one lights up more, and why?
+                            </TryThis>
 
                             <Sub title="What each part of a CNN does">
                                 <DefList
@@ -313,11 +383,13 @@ export default function MateriPage() {
                             </Sub>
 
                             <Sub title="Parameter count of the image model">
-                                <DataTable
-                                    caption="CNN layers in the playground and their parameter counts"
-                                    head={["Layer", "Output shape", "Parameters"]}
-                                    rows={CNN_ROWS}
-                                />
+                                <DeepDive title="See every layer and its parameter count">
+                                    <DataTable
+                                        caption="CNN layers in the playground and their parameter counts"
+                                        head={["Layer", "Output shape", "Parameters"]}
+                                        rows={CNN_ROWS}
+                                    />
+                                </DeepDive>
                                 <P>
                                     The total is 285,792 + 65 × k parameters, or 285,922 for two classes. Almost all of them
                                     are in the dense layer, while the three convolution layers have only about 23,000. That
@@ -326,6 +398,10 @@ export default function MateriPage() {
                             </Sub>
 
                             <SoftmaxLab />
+                            <TryThis>
+                                Make the model 99% sure of the wrong class, then read the loss. Now make it unsure between
+                                all three. Which one hurts more?
+                            </TryThis>
 
                             <Sub title="Tips for image data">
                                 <DefList
@@ -337,15 +413,29 @@ export default function MateriPage() {
                                     ]}
                                 />
                             </Sub>
+
+                            <Takeaway>
+                                A CNN reuses small filters across the whole image, which is why it needs far fewer weights
+                                than dense layers.
+                            </Takeaway>
                         </Section>
 
                         {/* 6 ------------------------------------------------------------ */}
                         <Section
                             id="configuration"
+                            chapter={6}
+                            minutes={7}
                             title="Training configuration"
                             intro="The settings you choose before training are called hyperparameters. The model does not learn them itself, you choose them."
                         >
-                            <DefList items={HYPERPARAMETERS} />
+                            <Analogy>
+                                The dials on an oven: temperature (learning rate), time (epochs), tray size (batch size).
+                                The oven does not pick them for you, and the wrong dial ruins the cake.
+                            </Analogy>
+
+                            <DeepDive title="Every hyperparameter explained" defaultOpen>
+                                <DefList items={HYPERPARAMETERS} />
+                            </DeepDive>
 
                             <Sub title="Designing the architecture">
                                 <P>
@@ -354,6 +444,10 @@ export default function MateriPage() {
                                 </P>
                             </Sub>
                             <ArchitectureLab />
+                            <TryThis>
+                                Build a network with three hidden layers that still has fewer parameters than rows of
+                                data, so the warning turns green.
+                            </TryThis>
 
                             <Sub title="Underfitting, overfitting, and early stopping">
                                 <P>
@@ -362,23 +456,44 @@ export default function MateriPage() {
                                 </P>
                             </Sub>
                             <CurvesLab />
+                            <TryThis>
+                                Turn on early stopping and find the smallest patience that still stops at a sensible
+                                epoch, not too early and not too late.
+                            </TryThis>
 
                             <Sub title="Evaluation metrics">
                                 <P>
-                                    After training, the model is tested on test data it has never seen. The metrics the
-                                    playground displays:
+                                    After training, the model is tested on test data it has never seen. The playground
+                                    shows these metrics:
                                 </P>
-                                <DefList items={METRICS} />
+                                <DeepDive title="Accuracy, precision, recall, F1, MAE, RMSE, R²">
+                                    <DefList items={METRICS} />
+                                </DeepDive>
                             </Sub>
+
+                            <Takeaway>
+                                You choose the hyperparameters, and the validation curve tells you whether you chose well.
+                            </Takeaway>
                         </Section>
 
                         {/* 7 ------------------------------------------------------------ */}
                         <Section
                             id="optimizer"
+                            chapter={7}
+                            minutes={5}
                             title="Optimizers"
                             intro="The gradient only tells you which way is down. The optimizer decides how that gradient is used to move the weights, and this is what makes training differ in speed and stability."
                         >
+                            <Analogy>
+                                Different hikers going down the same valley: one steps carefully, one carries momentum like
+                                a rolling ball, and one adapts the stride to the terrain.
+                            </Analogy>
+
                             <OptimizerRace />
+                            <TryThis>
+                                Find a learning rate where SGD starts to blow up but Adam still reaches the cross. Then
+                                move the starting point and check whether the winner changes.
+                            </TryThis>
 
                             <Sub title="The six optimizers in the playground">
                                 <div className="grid gap-4 md:grid-cols-2">
@@ -392,15 +507,28 @@ export default function MateriPage() {
                                     learning rate of 0.01.
                                 </Note>
                             </Sub>
+
+                            <Takeaway>Start with Adam at 0.001, and switch only when the curves tell you to.</Takeaway>
                         </Section>
 
                         {/* 8 ------------------------------------------------------------ */}
                         <Section
                             id="loss"
+                            chapter={8}
+                            minutes={6}
                             title="Loss functions"
                             intro="A loss function is a single number that says how wrong the model is. Your choice determines what the model treats as important."
                         >
+                            <Analogy>
+                                A teacher's grading rubric: it decides which mistakes cost the most points, so it shapes
+                                what the student works hardest on.
+                            </Analogy>
+
                             <LossExplorer />
+                            <TryThis>
+                                Pick MSE, then MAE, and drag the prediction far from the target. Compare how hard each one
+                                pushes back.
+                            </TryThis>
 
                             <Sub title="Twelve loss functions">
                                 <P>
@@ -415,21 +543,36 @@ export default function MateriPage() {
                                 <P>
                                     The output layer must match the loss. The playground sets this automatically:
                                 </P>
-                                <DataTable
-                                    caption="Activation and number of output neurons for each loss"
-                                    head={["Loss", "Output activation", "Output neurons"]}
-                                    rows={OUTPUT_MAP}
-                                />
+                                <DeepDive title="Output activation and neurons for each loss">
+                                    <DataTable
+                                        caption="Activation and number of output neurons for each loss"
+                                        head={["Loss", "Output activation", "Output neurons"]}
+                                        rows={OUTPUT_MAP}
+                                    />
+                                </DeepDive>
                             </Sub>
+
+                            <Takeaway>The loss defines what &quot;wrong&quot; means, so pick the one that matches your target.</Takeaway>
                         </Section>
 
                         {/* 9 ------------------------------------------------------------ */}
                         <Section
                             id="tips"
+                            chapter={9}
+                            minutes={3}
                             title="Troubleshooting"
                             intro="The symptoms that appear most often during training, and the first step to fix each one."
                         >
-                            <DefList items={TROUBLE} />
+                            <Analogy>
+                                A doctor's checklist: symptom first, then the most likely cause, then the first thing to
+                                try.
+                            </Analogy>
+
+                            <DeepDive title="Troubleshooting checklist" defaultOpen>
+                                <DefList items={TROUBLE} />
+                            </DeepDive>
+
+                            <Takeaway>Read the two loss curves first. Most training problems show up there.</Takeaway>
 
                             <div>
                                 <p className="max-w-2xl text-base leading-relaxed text-stone-700">
